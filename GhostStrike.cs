@@ -474,8 +474,11 @@ public class GhostStrike : BasePlugin
     // CS2 bots perceive server-side, CheckTransmit can't hide anyone from them. bot_ignore_players makes
     // them ignore human players, so T bots stop staring at (and giving away) invisible human CTs.
     // shortcut: CT bots stay visible to T bots (the cvar only covers humans); fine for human 5v5 matches.
-    private static void SetBotsIgnorePlayers(bool on) =>
-        ConVar.Find("bot_ignore_players")?.SetValue(on); // via ConVar API: works even if the cvar is cheat-flagged
+    private static void SetBotsIgnorePlayers(bool on)
+    {
+        var cvar = ConVar<bool>.Find("bot_ignore_players"); // via ConVar API: works even if the cvar is cheat-flagged
+        if (cvar != null) cvar.Value = on;
+    }
 
     private static void SetAlpha(CCSPlayerPawn pawn, int alpha)
     {
