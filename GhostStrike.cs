@@ -124,6 +124,7 @@ public class GhostStrike : BasePlugin
         ResetPreviousPlants();
         Server.ExecuteCommand("mp_plant_c4_anywhere 0");
         Server.ExecuteCommand("mp_give_player_c4 1");
+        SetBotsIgnorePlayers(false);
         foreach (var p in Utilities.GetPlayers())
         {
             var pawn = p.PlayerPawn.Value;
@@ -157,6 +158,7 @@ public class GhostStrike : BasePlugin
         _bombClient = null;
         _isPlanted = false;
         _isWarmup = Utilities.GetGameRules()?.WarmupPeriod ?? false;
+        SetBotsIgnorePlayers(_active && !_isWarmup);
         if (!_active || _isWarmup) return HookResult.Continue;
 
         var players = Utilities.GetPlayers();
@@ -241,6 +243,7 @@ public class GhostStrike : BasePlugin
     {
         if (!_active || _isWarmup) return HookResult.Continue;
         _isPlanted = true;
+        SetBotsIgnorePlayers(false);
         _bombClient = null;
 
         // Planted C4 position is only reliable a frame later
@@ -467,6 +470,12 @@ public class GhostStrike : BasePlugin
         var ts = Utilities.GetPlayers().Where(p => p.Team == CsTeam.Terrorist && p.PawnIsAlive).ToList();
         return ts.Count == 0 ? null : ts[Random.Shared.Next(ts.Count)];
     }
+
+    // CS2 bots perceive server-side, CheckTransmit can't hide anyone from them. bot_ignore_players makes
+    // them ignore human players, so T bots stop staring at (and giving away) invisible human CTs.
+    // shortcut: CT bots stay visible to T bots (the cvar only covers humans); fine for human 5v5 matches.
+    private static void SetBotsIgnorePlayers(bool on) =>
+        ConVar.Find("bot_ignore_players")?.SetValue(on); // via ConVar API: works even if the cvar is cheat-flagged
 
     private static void SetAlpha(CCSPlayerPawn pawn, int alpha)
     {

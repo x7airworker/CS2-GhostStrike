@@ -43,7 +43,7 @@ When the mode is enabled, the plugin sets `mp_plant_c4_anywhere 1`, `mp_give_pla
 - **Sounds:** CS2 can't filter footsteps on their own, so *all* sounds from invisible CTs are hidden from Terrorists.
 - **Not ported:** forced plant on round timeout (`ghoststrike_timeover_forceplant`), the animated plant-block sphere, and the chi/es/fr translations.
 - **Bomb guidelines** are visible to all players, not just to each CT.
-- **Bots** can still see invisible CTs, because CS2 bot vision runs server-side. Terrorist bots therefore can't shoot until the bomb is planted.
+- **Bots** see everything server-side. Before the plant, the plugin sets `bot_ignore_players 1` so bots ignore human players, and Terrorist bots can't shoot. CT bots stay visible to Terrorist bots.
 
 The plugin hasn't been tested on a live server yet.
 
