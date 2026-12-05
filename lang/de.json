@@ -1,0 +1,14 @@
+{
+  "Trolling_NowVisible": "<font color='#00ff00'>Du bist nun sichtbar für die Terroristen!</font>",
+  "Trolling_NowHidden": "<font color='#ff0000'>Du bist wieder unsichtbar!</font>",
+  "Bomb_DeployIn": "Ein zufälliger Terrorist erhält in <font color='#edda74'>{0} Sekunde(n)</font> die Bombe!",
+  "Bomb_ReceivedBy": "hat die Bombe erhalten",
+  "Instructions_CT_1_Not_Invincible": "Du bist{Green} unsichtbar{Default} und{Green} unhörbar{Default} für die{Red} Terroristen.{Default} Du bist{Red} nicht untreffbar{Default}.",
+  "Instructions_CT_1_Invincible": "Du bist{Green} unsichtbar{Default} und{Green} unhörbar{Default} für die{Red} Terroristen.{Default} Du bist außerdem{Green} untreffbar{Default}.",
+  "Instructions_CT_2_NoSounds": "Du kannst{Red} nicht{Default} schießen, bis die Bombe gelegt wurde! Alle von dir produzierten Geräusche sind für die Terroristen{Green} unhörbar{Default}.",
+  "Instructions_CT_TrollingAllowed": "Solange du unsichtbar bist, kannst du dich den Terroristen zeigen, indem du die Nachladen-Taste hältst.",
+  "Instructions_T_1_Not_Invincible": "Die{LightBlue} Antiterroreinheit{Default} ist{Red} unsichtbar{Default}, aber{Green} nicht untreffbar{Default}, bis die Bombe gelegt wurde!",
+  "Instructions_T_1_Invincible": "Die{LightBlue} Antiterroreinheit{Default} ist{Red} unsichtbar{Default} und{Red} untreffbar{Default}, bis die Bombe gelegt wurde!",
+  "Instructions_T_2_BombPlant": "Du kannst die Bombe{Green} überall{Default} auf der Karte legen, beachte jedoch, dass jederzeit ein{LightBlue} CT{Red} direkt neben dir sein könnte.",
+  "Cannot_Plant_Region": "Du kannst hier nicht legen, weil in der Nähe zuvor schon eine Bombe gelegt wurde."
+}

@@ -1,0 +1,14 @@
+{
+  "Trolling_NowVisible": "<font color='#00ff00'>You are now visible to the Terrorists!</font>",
+  "Trolling_NowHidden": "<font color='#ff0000'>You are invisible again!</font>",
+  "Bomb_DeployIn": "The bomb will be given to a random Terrorist in <font color='#edda74'>{0} second(s)</font>!",
+  "Bomb_ReceivedBy": "has received the bomb",
+  "Instructions_CT_1_Not_Invincible": "You are{Green} invisible{Default} and inaudible to the{Red} Terrorists.{Default} You are{Red} not invincible{Default}.",
+  "Instructions_CT_1_Invincible": "You are{Green} invisible{Default} and inaudible to the{Red} Terrorists.{Default} You are{Green} invincible{Default}.",
+  "Instructions_CT_2_NoSounds": "You{Red} can't{Default} shoot until the bomb has been planted! Any sound produced by you{Green} can't{Default} be heard by the Terrorists.",
+  "Instructions_CT_TrollingAllowed": "While you are invisible you can show yourself to the Terrorists by holding the reload key.",
+  "Instructions_T_1_Not_Invincible": "The{LightBlue} Counterterrorists{Default} are{Red} invisible{Default}, but{Green} not invincible{Default} until you plant the bomb!",
+  "Instructions_T_1_Invincible": "The{LightBlue} Counterterrorists{Default} are{Red} invisible{Default}, and{Red} invincible{Default} until you plant the bomb!",
+  "Instructions_T_2_BombPlant": "You can plant the bomb{Green} anywhere{Default} on the map, but keep in mind there might always be a{LightBlue} CT{Red} right next to you.",
+  "Cannot_Plant_Region": "You can't plant here because a bomb was previously planted close to this spot."
+}
