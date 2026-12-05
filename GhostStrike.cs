@@ -293,7 +293,7 @@ public class GhostStrike : BasePlugin
             {
                 _bombGiveTimer--;
                 foreach (var p in Utilities.GetPlayers())
-                    p.PrintToCenterHtml(Localizer.ForPlayer(p, "Bomb_DeployIn", _bombGiveTimer), 1);
+                    p.PrintToCenterHtml(Loc(p, "Bomb_DeployIn", _bombGiveTimer), 1);
             }
         }
         else if (_bombGiveTimer == 0)
@@ -304,7 +304,7 @@ public class GhostStrike : BasePlugin
             string name = _bombClient.PlayerName.Replace("<", "&lt;").Replace(">", "&gt;");
             foreach (var p in Utilities.GetPlayers())
             {
-                string received = Localizer.ForPlayer(p, "Bomb_ReceivedBy");
+                string received = Loc(p, "Bomb_ReceivedBy");
                 p.PrintToCenterHtml($"<font color='#ff0000'>{name}</font> {received}!", 5);
                 p.PrintToChat($"{Prefix}{ChatColors.Red}{_bombClient.PlayerName}{ChatColors.Default} {received}!");
             }
@@ -341,7 +341,7 @@ public class GhostStrike : BasePlugin
                     {
                         _unhideCt[p.Index] = unhide;
                         SetAlpha(pawn, unhide ? 255 : 100);
-                        p.PrintToCenterHtml(Localizer.ForPlayer(p, unhide ? "Trolling_NowVisible" : "Trolling_NowHidden"), 2);
+                        p.PrintToCenterHtml(Loc(p, unhide ? "Trolling_NowVisible" : "Trolling_NowHidden"), 2);
                     }
                 }
 
@@ -381,7 +381,7 @@ public class GhostStrike : BasePlugin
         if (p.Buttons.HasFlag(PlayerButtons.Attack) && Server.TickCount - _lastPlantBlockMsgTick > 64)
         {
             _lastPlantBlockMsgTick = Server.TickCount;
-            p.PrintToCenter(Localizer.ForPlayer(p, "Cannot_Plant_Region"));
+            p.PrintToCenter(Loc(p, "Cannot_Plant_Region"));
         }
     }
 
@@ -449,7 +449,11 @@ public class GhostStrike : BasePlugin
 
     // ---------- Helpers ----------
 
-    private void Chat(CCSPlayerController p, string key) => p.PrintToChat(Prefix + Localizer.ForPlayer(p, key));
+    private void Chat(CCSPlayerController p, string key) => p.PrintToChat(Prefix + Loc(p, key));
+
+    // Bots and SourceTV have no valid SteamID, ForPlayer throws for them; fall back to the server language
+    private string Loc(CCSPlayerController p, string key, params object[] args) =>
+        p.IsBot || p.IsHLTV ? Localizer[key, args].Value : Localizer.ForPlayer(p, key, args);
 
     private static CCSPlayerController? GetRandomAliveTerrorist()
     {
