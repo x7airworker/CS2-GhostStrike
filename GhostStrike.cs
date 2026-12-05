@@ -218,6 +218,19 @@ public class GhostStrike : BasePlugin
         return HookResult.Continue;
     }
 
+    // Ragdolls copy the pawn's render color, so make dead CTs opaque again (same frame as the death)
+    [GameEventHandler(HookMode.Pre)]
+    public HookResult OnPlayerDeath(EventPlayerDeath @event, GameEventInfo info)
+    {
+        var pawn = @event.Userid?.PlayerPawn.Value;
+        if (_active && pawn != null && pawn.IsValid)
+        {
+            SetAlpha(pawn, 255);
+            SetNoTarget(pawn, false);
+        }
+        return HookResult.Continue;
+    }
+
     [GameEventHandler]
     public HookResult OnBombPickup(EventBombPickup @event, GameEventInfo info)
     {
@@ -476,7 +489,7 @@ public class GhostStrike : BasePlugin
 
     private static void SetNoTarget(CCSPlayerPawn pawn, bool on)
     {
-        const uint flag = (uint)PlayerFlags.FL_NOTARGET;
+        const uint flag = (uint)Flags_t.FL_NOTARGET;
         pawn.Flags = on ? pawn.Flags | flag : pawn.Flags & ~flag;
     }
 
