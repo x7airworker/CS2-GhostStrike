@@ -130,6 +130,7 @@ public class GhostStrike : BasePlugin
             if (pawn == null || !pawn.IsValid) continue;
             SetAlpha(pawn, 255);
             SetCollision(pawn, CollisionGroup.COLLISION_GROUP_PLAYER);
+            SetNoTarget(pawn, false);
         }
     }
 
@@ -315,12 +316,16 @@ public class GhostStrike : BasePlugin
 
     private void OnTick()
     {
-        if (!HidingActive) return;
+        if (!_active) return;
 
         foreach (var p in Utilities.GetPlayers())
         {
             var pawn = p.PlayerPawn.Value;
             if (pawn == null || !pawn.IsValid || !p.PawnIsAlive) continue;
+
+            // Bots see server-side, CheckTransmit doesn't affect them
+            if (p.Team == CsTeam.CounterTerrorist) SetNoTarget(pawn, HidingActive && !_unhideCt[p.Index]);
+            if (!HidingActive) continue;
 
             if (p.Team == CsTeam.CounterTerrorist)
             {
@@ -467,6 +472,12 @@ public class GhostStrike : BasePlugin
         pawn.Render = Color.FromArgb(alpha, 255, 255, 255);
         Utilities.SetStateChanged(pawn, "CBaseModelEntity", "m_nRenderMode");
         Utilities.SetStateChanged(pawn, "CBaseModelEntity", "m_clrRender");
+    }
+
+    private static void SetNoTarget(CCSPlayerPawn pawn, bool on)
+    {
+        const uint flag = (uint)PlayerFlags.FL_NOTARGET;
+        pawn.Flags = on ? pawn.Flags | flag : pawn.Flags & ~flag;
     }
 
     private static void SetCollision(CCSPlayerPawn pawn, CollisionGroup group)
