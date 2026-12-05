@@ -131,6 +131,7 @@ public class GhostStrike : BasePlugin
             SetAlpha(pawn, 255);
             SetCollision(pawn, CollisionGroup.COLLISION_GROUP_PLAYER);
             SetNoTarget(pawn, false);
+            SetAttackBlocked(pawn, false);
         }
     }
 
@@ -338,20 +339,14 @@ public class GhostStrike : BasePlugin
 
             // Bots see server-side, CheckTransmit doesn't affect them
             if (p.Team == CsTeam.CounterTerrorist) SetNoTarget(pawn, HidingActive && !_unhideCt[p.Index]);
+
+            // CTs can't attack before the plant. T bots neither: CS2 bot vision can't be fooled
+            // by a plugin (they'd aimbot the "invisible" CTs), so they get the same block.
+            SetAttackBlocked(pawn, HidingActive && (p.Team == CsTeam.CounterTerrorist || (p.IsBot && p.Team == CsTeam.Terrorist)));
             if (!HidingActive) continue;
 
             if (p.Team == CsTeam.CounterTerrorist)
             {
-                // CTs can't attack before the plant
-                var weapon = pawn.WeaponServices?.ActiveWeapon.Value;
-                if (weapon != null && weapon.IsValid)
-                {
-                    weapon.NextPrimaryAttackTick = Server.TickCount + 2;
-                    weapon.NextSecondaryAttackTick = Server.TickCount + 2;
-                    Utilities.SetStateChanged(weapon, "CBasePlayerWeapon", "m_nNextPrimaryAttackTick");
-                    Utilities.SetStateChanged(weapon, "CBasePlayerWeapon", "m_nNextSecondaryAttackTick");
-                }
-
                 if (AllowTrolling.Value)
                 {
                     bool unhide = p.Buttons.HasFlag(PlayerButtons.Reload);
@@ -485,6 +480,30 @@ public class GhostStrike : BasePlugin
         pawn.Render = Color.FromArgb(alpha, 255, 255, 255);
         Utilities.SetStateChanged(pawn, "CBaseModelEntity", "m_nRenderMode");
         Utilities.SetStateChanged(pawn, "CBaseModelEntity", "m_clrRender");
+    }
+
+    private const int BlockedTicks = 1_000_000;
+
+    // A far-future next-attack tick (like the original's m_flNextAttack = 9999999) so the client
+    // doesn't predict shots either; a few ticks ahead arrives already expired on the client.
+    private static void SetAttackBlocked(CCSPlayerPawn pawn, bool block)
+    {
+        var weapons = pawn.WeaponServices?.MyWeapons;
+        if (weapons == null) return;
+        int now = Server.TickCount;
+        foreach (var h in weapons)
+        {
+            var w = h.Value;
+            if (w == null || !w.IsValid) continue;
+            bool isBlocked = w.NextPrimaryAttackTick > now + BlockedTicks / 2;
+            bool shouldBlock = block && w.DesignerName != "weapon_c4"; // bots must still be able to plant
+            if (isBlocked == shouldBlock) continue;
+            int tick = shouldBlock ? now + BlockedTicks : now;
+            w.NextPrimaryAttackTick = tick;
+            w.NextSecondaryAttackTick = tick;
+            Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_nNextPrimaryAttackTick");
+            Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_nNextSecondaryAttackTick");
+        }
     }
 
     private static void SetNoTarget(CCSPlayerPawn pawn, bool on)
