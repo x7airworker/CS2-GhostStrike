@@ -130,7 +130,6 @@ public class GhostStrike : BasePlugin
             if (pawn == null || !pawn.IsValid) continue;
             SetAlpha(pawn, 255);
             SetCollision(pawn, CollisionGroup.COLLISION_GROUP_PLAYER);
-            SetAttackBlocked(pawn, false);
         }
     }
 
@@ -328,7 +327,7 @@ public class GhostStrike : BasePlugin
 
     private void OnTick()
     {
-        if (!_active) return;
+        if (!HidingActive) return;
 
         foreach (var p in Utilities.GetPlayers())
         {
@@ -337,8 +336,7 @@ public class GhostStrike : BasePlugin
 
             // CTs can't attack before the plant. T bots neither: CS2 bot vision can't be fooled
             // by a plugin (they'd aimbot the "invisible" CTs), so they get the same block.
-            SetAttackBlocked(pawn, HidingActive && (p.Team == CsTeam.CounterTerrorist || (p.IsBot && p.Team == CsTeam.Terrorist)));
-            if (!HidingActive) continue;
+            if (p.Team == CsTeam.CounterTerrorist || (p.IsBot && p.Team == CsTeam.Terrorist)) BlockActiveWeapon(pawn);
 
             if (p.Team == CsTeam.CounterTerrorist)
             {
@@ -478,28 +476,19 @@ public class GhostStrike : BasePlugin
         Utilities.SetStateChanged(pawn, "CBaseModelEntity", "m_clrRender");
     }
 
-    private const int BlockedTicks = 1_000_000;
-
-    // A far-future next-attack tick (like the original's m_flNextAttack = 9999999) so the client
-    // doesn't predict shots either; a few ticks ahead arrives already expired on the client.
-    private static void SetAttackBlocked(CCSPlayerPawn pawn, bool block)
+    // Keep the active weapon's next attack ~0.5 s ahead, refreshed every tick. Far enough ahead that it
+    // hasn't expired when it reaches the client (no predicted shots), and nothing to undo: once the
+    // refresh stops (plant, warmup, disable) every weapon is usable again within half a second.
+    private static void BlockActiveWeapon(CCSPlayerPawn pawn)
     {
-        var weapons = pawn.WeaponServices?.MyWeapons;
-        if (weapons == null) return;
+        var w = pawn.WeaponServices?.ActiveWeapon.Value;
+        if (w == null || !w.IsValid || w.DesignerName == "weapon_c4") return; // bots must still be able to plant
         int now = Server.TickCount;
-        foreach (var h in weapons)
-        {
-            var w = h.Value;
-            if (w == null || !w.IsValid) continue;
-            bool isBlocked = w.NextPrimaryAttackTick > now + BlockedTicks / 2;
-            bool shouldBlock = block && w.DesignerName != "weapon_c4"; // bots must still be able to plant
-            if (isBlocked == shouldBlock) continue;
-            int tick = shouldBlock ? now + BlockedTicks : now;
-            w.NextPrimaryAttackTick = tick;
-            w.NextSecondaryAttackTick = tick;
-            Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_nNextPrimaryAttackTick");
-            Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_nNextSecondaryAttackTick");
-        }
+        if (w.NextPrimaryAttackTick >= now + 16 && w.NextSecondaryAttackTick >= now + 16) return;
+        w.NextPrimaryAttackTick = Math.Max(w.NextPrimaryAttackTick, now + 32);
+        w.NextSecondaryAttackTick = Math.Max(w.NextSecondaryAttackTick, now + 32);
+        Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_nNextPrimaryAttackTick");
+        Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_nNextSecondaryAttackTick");
     }
 
     // Server-side only, like the original (Prop_Data); no SetStateChanged: m_Collision is not networked as a field
