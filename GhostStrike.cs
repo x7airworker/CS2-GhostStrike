@@ -512,12 +512,11 @@ public class GhostStrike : BasePlugin
         pawn.Flags = on ? pawn.Flags | flag : pawn.Flags & ~flag;
     }
 
+    // Server-side only, like the original (Prop_Data); no SetStateChanged: m_Collision is not networked as a field
     private static void SetCollision(CCSPlayerPawn pawn, CollisionGroup group)
     {
         pawn.Collision.CollisionGroup = (byte)group;
         pawn.Collision.CollisionAttribute.CollisionGroup = (byte)group;
-        // Mark the embedded m_Collision as a whole; CCollisionProperty field offsets are relative to the struct, not the pawn
-        Utilities.SetStateChanged(pawn, "CBaseEntity", "m_Collision");
     }
 
     private void DrawBeam(Vector start, Vector end, Color color, float lifetime)
