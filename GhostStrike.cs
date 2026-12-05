@@ -130,7 +130,6 @@ public class GhostStrike : BasePlugin
             if (pawn == null || !pawn.IsValid) continue;
             SetAlpha(pawn, 255);
             SetCollision(pawn, CollisionGroup.COLLISION_GROUP_PLAYER);
-            SetNoTarget(pawn, false);
             SetAttackBlocked(pawn, false);
         }
     }
@@ -227,7 +226,6 @@ public class GhostStrike : BasePlugin
         if (_active && pawn != null && pawn.IsValid)
         {
             SetAlpha(pawn, 255);
-            SetNoTarget(pawn, false);
         }
         return HookResult.Continue;
     }
@@ -336,9 +334,6 @@ public class GhostStrike : BasePlugin
         {
             var pawn = p.PlayerPawn.Value;
             if (pawn == null || !pawn.IsValid || !p.PawnIsAlive) continue;
-
-            // Bots see server-side, CheckTransmit doesn't affect them
-            if (p.Team == CsTeam.CounterTerrorist) SetNoTarget(pawn, HidingActive && !_unhideCt[p.Index]);
 
             // CTs can't attack before the plant. T bots neither: CS2 bot vision can't be fooled
             // by a plugin (they'd aimbot the "invisible" CTs), so they get the same block.
@@ -504,12 +499,6 @@ public class GhostStrike : BasePlugin
             Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_nNextPrimaryAttackTick");
             Utilities.SetStateChanged(w, "CBasePlayerWeapon", "m_nNextSecondaryAttackTick");
         }
-    }
-
-    private static void SetNoTarget(CCSPlayerPawn pawn, bool on)
-    {
-        const uint flag = (uint)Flags_t.FL_NOTARGET;
-        pawn.Flags = on ? pawn.Flags | flag : pawn.Flags & ~flag;
     }
 
     // Server-side only, like the original (Prop_Data); no SetStateChanged: m_Collision is not networked as a field
