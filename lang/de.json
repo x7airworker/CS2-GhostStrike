@@ -1,6 +1,6 @@
 {
-  "Trolling_NowVisible": "<font color='#00ff00'>Du bist nun sichtbar für die Terroristen!</font>",
-  "Trolling_NowHidden": "<font color='#ff0000'>Du bist wieder unsichtbar!</font>",
+  "Trolling_NowVisible": "Du bist nun sichtbar für die Terroristen!",
+  "Trolling_NowHidden": "Du bist wieder unsichtbar!",
   "Bomb_DeployIn": "Ein zufälliger Terrorist erhält in <font color='#edda74'>{0} Sekunde(n)</font> die Bombe!",
   "Bomb_ReceivedBy": "hat die Bombe erhalten",
   "Instructions_CT_1_Not_Invincible": "Du bist{Green} unsichtbar{Default} und{Green} unhörbar{Default} für die{Red} Terroristen.{Default} Du bist{Red} nicht untreffbar{Default}.",

@@ -349,7 +349,8 @@ public class GhostStrike : BasePlugin
                     {
                         _unhideCt[p.Index] = unhide;
                         SetAlpha(pawn, unhide ? 255 : 100);
-                        p.PrintToCenterHtml(Loc(p, unhide ? "Trolling_NowVisible" : "Trolling_NowHidden"), 2);
+                        // Plain center text: the HTML panel is shared with the bomb countdown and they overwrite each other
+                        p.PrintToCenter(Loc(p, unhide ? "Trolling_NowVisible" : "Trolling_NowHidden"));
                     }
                 }
 
