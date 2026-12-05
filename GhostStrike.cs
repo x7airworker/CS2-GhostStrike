@@ -75,7 +75,7 @@ public class GhostStrike : BasePlugin
 
         RegisterListener<Listeners.OnTick>(OnTick);
         RegisterListener<Listeners.CheckTransmit>(OnCheckTransmit);
-        RegisterListener<Listeners.OnMapStart>(_ => { _bombClient = null; ResetPreviousPlants(); if (_active) ApplyServerCvars(); });
+        RegisterListener<Listeners.OnMapStart>(_ => { _bombClient = null; ResetPreviousPlants(); SetBotsIgnorePlayers(false); if (_active) ApplyServerCvars(); });
         RegisterListener<Listeners.OnClientDisconnect>(slot => { if (slot + 1 < _unhideCt.Length) _unhideCt[slot + 1] = false; });
 
         HookUserMessage(SosStartSoundEventId, OnSound, HookMode.Pre);
